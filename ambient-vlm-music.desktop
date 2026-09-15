@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Ambient VLM Music
+GenericName=Ambient Music Generator
+Comment=Brian Eno-style ambient bell tones driven by hand, body and face tracking
+Exec=/usr/bin/python3 /home/andyleer/LeerProjects/ambient_vlm_music/main.py
+Icon=/home/andyleer/.local/share/icons/ambient_vlm_music.png
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=ambient;music;camera;tracking;mediapipe;
+StartupNotify=true
