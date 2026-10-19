@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Ambient VLM Music
+Comment=Install required software and start the demo
+Exec=bash -c 'cd "$(dirname "$1")" && exec ./setup-and-launch.sh' launcher %k
+Icon=system-software-install
+Terminal=true
+Categories=AudioVideo;Audio;Music;
+StartupNotify=true

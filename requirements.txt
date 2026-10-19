@@ -1,0 +1,7 @@
+numpy
+PyQt6
+opencv-python
+mediapipe
+sounddevice
+pedalboard
+Pillow
