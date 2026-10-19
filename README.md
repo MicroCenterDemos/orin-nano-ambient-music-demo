@@ -33,6 +33,10 @@ USB audio is recommended. The application automatically prefers a compatible USB
 
 Skip to Part 2 if the Jetson already starts Ubuntu from its NVMe SSD.
 
+**Part 1 below basically walks through the NVMe monitor-attached Quick setup guide below, I highly recommend just using that guide for the Orin setup and OS installation**:
+
+https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/quick_start.html
+
 ## 1. Install the NVMe SSD
 
 1. Shut down the Jetson.
@@ -54,7 +58,6 @@ JetPack 7.2.1 requires JetPack 6-generation UEFI/QSPI firmware.
 5. If the version is **36.x or newer**, continue below.
 6. If it is older than **36.0**, complete NVIDIA's JetPack 6.x Update Path before continuing:
 
-https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/jetpack_6_update.html
 
 ## 3. Create the Jetson installer USB
 
