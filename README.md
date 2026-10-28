@@ -113,6 +113,10 @@ Wait for both firmware-update passes. The Jetson may restart during or after the
 
 Follow the screen prompts to accept the license, choose the language, keyboard and time zone, connect to the network, and create the username and password. Record the credentials for the demo operator.
 
+**CREDENTIALS:**
+!!!  For name and username use: microcenter    !!!
+!!!  For password use: M1cr0C3nt3r             !!!
+
 After logging in:
 
 1. Click the power-mode indicator in Ubuntu's top bar.
