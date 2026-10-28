@@ -125,11 +125,15 @@ After logging in:
 
 Use the included power supply and adequate cooling.
 
+Note: You will need to set the date and time corresponding to your micro center location to use the internet.
+
 ---
 
 # Part 2 — One-click demo setup
 
 The project now includes an automatic installer and launcher. The installer downloads the required Ubuntu and Python libraries, creates a private Python environment, checks the installation, creates a normal desktop icon, and starts the demo.
+
+Navigate to this github repo on the jetson through your browser of choice, Firefox is recommended.
 
 ## 8. Copy the project folder to the Jetson
 
