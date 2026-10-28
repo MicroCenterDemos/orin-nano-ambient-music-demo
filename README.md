@@ -137,6 +137,7 @@ Navigate to this github repo on the jetson through your browser of choice, Firef
 
 ## 8. Copy the project folder to the Jetson
 
+(If accessing through github press the green "Code" button and press the download ZIP option.)
 1. Unzip the project if needed.
 2. Copy the entire project folder to the Ubuntu Desktop.
 3. Rename it exactly:
