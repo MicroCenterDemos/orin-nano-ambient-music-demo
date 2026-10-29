@@ -10,7 +10,7 @@ fail(){ code=$?; echo; echo "Setup stopped. Log: $LOG"; command -v zenity >/dev/
 trap fail ERR
 cd "$APP_DIR"
 [[ -f main.py && -f requirements.txt ]] || { echo "Project files are missing from $APP_DIR."; read -r -p "Press Enter to close..." _ || true; exit 1; }
-IMPORT_TEST="import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL; import mediapipe.solutions.hands, mediapipe.solutions.pose, mediapipe.solutions.face_mesh; from PyQt6.QtWidgets import QApplication"
+IMPORT_TEST="import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL; import mediapipe as mp; mp.solutions.hands.Hands; mp.solutions.pose.Pose; mp.solutions.face_mesh.FaceMesh; from PyQt6.QtWidgets import QApplication"
 REQ_STAMP="$(sha256sum requirements.txt | cut -c1-16)"
 # Ready = private environment exists, was built from this exact requirements.txt, and every library loads.
 check(){ [[ -x "$VENV/bin/python" && "$(cat "$VENV/.setup-complete" 2>/dev/null)" == "$REQ_STAMP" ]] && "$VENV/bin/python" -c "$IMPORT_TEST" >/dev/null 2>&1; }

@@ -1,6 +1,19 @@
 #!/usr/bin/env python3
 """Ambient VLM Music — hand / body / face tracking edition."""
+import os
 import sys
+
+# OpenCV must be imported before PyQt6 creates the window. The pip build of
+# opencv-contrib-python (required by MediaPipe) points Qt at its own bundled
+# Qt5 plugins when it is imported. PyQt6 uses Qt6 and cannot load those, so it
+# would stop with "Could not load the Qt platform plugin". Undo that setting.
+import cv2
+
+_CV2_DIR = os.path.dirname(os.path.abspath(cv2.__file__))
+for _var in ("QT_QPA_PLATFORM_PLUGIN_PATH", "QT_QPA_FONTDIR"):
+    if os.environ.get(_var, "").startswith(_CV2_DIR):
+        del os.environ[_var]
+
 from PyQt6.QtWidgets import QApplication
 from audio import AudioEngine
 from camera import CameraThread

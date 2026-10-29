@@ -1,4 +1,5 @@
 """Bell tone synthesis and audio playback engine."""
+import sys
 import threading
 import numpy as np
 import sounddevice as sd
@@ -184,15 +185,33 @@ class AudioEngine:
             self.device_index = device_index
         elif not hasattr(self, "device_index") or self.device_index is None:
             self.device_index = _find_output_device()
-        self._stream = sd.OutputStream(
+        try:
+            self._stream = self._open_stream(self.device_index)
+        except Exception as exc:
+            if self.device_index is None:
+                raise
+            # The chosen device can be busy (held by the desktop sound server) or
+            # not support 48 kHz. Fall back to the system default output.
+            print(f"Audio device {self.device_index} could not be opened ({exc}); "
+                  "using the system default output instead.", file=sys.stderr)
+            self.device_index = None
+            self._stream = self._open_stream(None)
+
+    def _open_stream(self, device):
+        stream = sd.OutputStream(
             samplerate=SAMPLE_RATE,
             channels=CHANNELS,
             dtype="float32",
             blocksize=BLOCK_SIZE,
-            device=self.device_index,
+            device=device,
             callback=self._callback,
         )
-        self._stream.start()
+        try:
+            stream.start()
+        except Exception:
+            stream.close()
+            raise
+        return stream
 
     def stop(self):
         if self._stream:

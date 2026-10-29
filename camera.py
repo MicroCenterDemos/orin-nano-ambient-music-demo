@@ -16,6 +16,9 @@ class CameraThread(QThread):
 
     def run(self):
         cap = cv2.VideoCapture(self.camera_index)
+        # Ask for MJPEG: most USB webcams only reach 30 fps at 1280x720 in this
+        # format (the default YUYV format is often limited to 5-10 fps). Ignored if unsupported.
+        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
         cap.set(cv2.CAP_PROP_FPS, 30)
