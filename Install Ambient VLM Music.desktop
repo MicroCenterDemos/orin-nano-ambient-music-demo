@@ -3,7 +3,7 @@ Version=1.0
 Type=Application
 Name=Install Ambient VLM Music
 Comment=Install required software and start the demo
-Exec=bash -c 'd="$(dirname "$0")"; [ -f "$d/setup-and-launch.sh" ] || d="$HOME/Desktop/ambient_vlm_music"; cd "$d" && exec bash ./setup-and-launch.sh' %k
+Exec=bash -c 'd="$(dirname "$0")"; [ -f "$d/setup-and-launch.sh" ] || d="$(dirname "$(find "$HOME/Desktop" "$HOME/Downloads" "$HOME" -maxdepth 3 -name setup-and-launch.sh -path "*ambient*" 2>/dev/null | head -n 1)")"; cd "$d" && exec bash ./setup-and-launch.sh' %k
 Icon=system-software-install
 Terminal=true
 Categories=AudioVideo;Audio;Music;

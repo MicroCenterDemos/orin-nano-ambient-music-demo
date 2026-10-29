@@ -15,6 +15,49 @@ import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL
 from PyQt6.QtWidgets import QApplication
 PY
 }
+# Jetsons often boot with the wrong date. Ubuntu then rejects its update
+# servers ("Release file ... is not valid yet"). Fix the clock automatically.
+clock_synced(){ [[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == "yes" ]]; }
+web_time(){ # prints the current UTC time (seconds) from a web server's Date header
+ python3 - <<'PY' 2>/dev/null
+import urllib.request, email.utils
+for url in ("http://ports.ubuntu.com/", "http://archive.ubuntu.com/", "http://www.google.com/"):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=10)
+        d = r.headers.get("Date")
+    except Exception as e:
+        d = getattr(e, "headers", {}).get("Date") if hasattr(e, "headers") else None
+    if d:
+        print(int(email.utils.parsedate_to_datetime(d).timestamp())); break
+PY
+}
+fix_clock(){
+ echo "Checking the system clock..."
+ sudo timedatectl set-ntp true 2>/dev/null || true
+ for _ in $(seq 1 15); do clock_synced && break; sleep 2; done
+ now_web="$(web_time || true)"
+ if [[ -n "$now_web" ]]; then
+  drift=$(( now_web - $(date +%s) )); drift=${drift#-}
+  if (( drift > 120 )); then
+   echo "Clock was off by about $((drift / 60)) minutes. Correcting it."
+   sudo date -u -s "@$now_web" >/dev/null
+   sudo hwclock -w 2>/dev/null || true
+  fi
+ elif ! clock_synced; then
+  echo "Could not check the time online. If setup fails, set the date and time in Settings > System > Date & Time."
+ fi
+ echo "Clock: $(date)"
+}
+apt_update(){
+ out="$(sudo apt-get update 2>&1)" && { echo "$out"; return 0; }
+ echo "$out"
+ if grep -q "not valid yet" <<<"$out"; then
+  echo "Clock still disagrees with Ubuntu's servers; retrying without the date check."
+  sudo apt-get -o Acquire::Check-Date=false update
+ else
+  return 1
+ fi
+}
 make_icon(){
  mkdir -p "$HOME/.local/share/applications"
  cat > "$HOME/.local/share/applications/ambient-vlm-music.desktop" <<EOF
@@ -36,7 +79,8 @@ if ! check; then
  echo "Internet and the Ubuntu administrator password are required for first-time setup."
  echo "The password will not appear while typed; this is normal."
  sudo -v
- sudo apt-get update
+ fix_clock
+ apt_update
  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv python3-pip python3-dev build-essential portaudio19-dev libportaudio2 libasound2-dev libgl1 libegl1 libglib2.0-0 libxkbcommon-x11-0 libxcb-cursor0 v4l-utils zenity
  [[ -x "$VENV/bin/python" ]] || python3 -m venv --system-site-packages "$VENV"
  "$VENV/bin/python" -m pip install --upgrade pip setuptools wheel

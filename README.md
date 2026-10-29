@@ -137,27 +137,10 @@ Navigate to this github repo on the jetson through your browser of choice, Firef
 
 ## 8. Copy the project folder to the Jetson
 
-(If accessing through github press the green "Code" button and press the download ZIP option.)
-1. Unzip the project if needed.
-2. Copy the entire project folder to the Ubuntu Desktop.
-3. Rename it exactly:
+1. On the Jetson, open this GitHub page in Firefox, press the green **Code** button, and choose **Download ZIP**.
+2. Unzip it and move the unzipped folder onto the Ubuntu Desktop.
 
-```text
-ambient_vlm_music
-```
-
-The folder should be:
-
-```text
-/home/YOUR_USERNAME/Desktop/ambient_vlm_music
-```
-
-Keep all files together. In particular, do not separate these setup files from `main.py`:
-
-- `Install Ambient VLM Music.desktop`
-- `setup-and-launch.sh`
-- `launch.sh`
-- `requirements.txt`
+The folder name does not matter; no renaming is needed. Keep all the files together in that folder.
 
 ## 9. Connect the demo equipment
 
@@ -174,22 +157,19 @@ Turn the physical speaker volume down for the first test.
 
 ## 10. Run the automatic setup
 
-Ubuntu's Files window does **not** run `.desktop` launchers when you double-click them inside a folder; it opens them as text or does nothing. Use one of these two methods.
-
-**Method A — Terminal (most reliable).** Press **Ctrl + Alt + T** and run:
+1. Open the project folder on the Desktop.
+2. Right-click an empty area inside the folder window and choose **Open in Terminal**.
+3. Type this and press **Enter**:
 
 ```bash
-bash ~/Desktop/ambient_vlm_music/setup-and-launch.sh
+bash setup-and-launch.sh
 ```
 
-**Method B — Desktop icon.**
+4. Enter the Ubuntu administrator password when asked.
 
-1. Open the `ambient_vlm_music` folder.
-2. Copy **Install Ambient VLM Music.desktop** and paste it directly onto the Ubuntu Desktop (outside the folder).
-3. Right-click the icon on the Desktop and choose **Allow Launching**.
-4. Double-click the icon.
+(Ubuntu's Files window will not run the **Install Ambient VLM Music.desktop** icon if you double-click it inside the folder. If you prefer an icon, copy it onto the Desktop itself, right-click it, choose **Allow Launching**, then double-click it.)
 
-With either method, enter the Ubuntu administrator password when asked.
+Setup also corrects the Jetson's date and time automatically. A wrong clock is a common cause of "Release file ... is not valid yet" errors.
 
 The password does not appear while being typed. This is normal. Press **Enter** when finished.
 
@@ -296,13 +276,11 @@ Do not unplug a running Jetson. Sudden power loss can damage files on the NVMe S
 
 ## The installer icon opens as text or does nothing
 
-- If the file is named `Install Ambient VLM Music.desktop.download`, the browser did not finish saving it. Rename it to `Install Ambient VLM Music.desktop` (or re-download the ZIP).
-- Double-clicking only works for launchers placed directly on the Desktop, after right-click → **Allow Launching**. It does not work inside a Files folder window.
-- The Terminal method always works:
+Use the Terminal method from step 10 instead: right-click inside the project folder, choose **Open in Terminal**, and run `bash setup-and-launch.sh`.
 
-```bash
-bash ~/Desktop/ambient_vlm_music/setup-and-launch.sh
-```
+## "Release file ... is not valid yet"
+
+The Jetson's clock is wrong. Setup tries to fix it automatically. If it still fails, open **Settings > System > Date & Time**, turn on **Automatic Date & Time** (or set it by hand), then run setup again.
 
 ## Automatic setup stops
 
@@ -360,11 +338,10 @@ Check:
 ~/.local/state/ambient-vlm-music/run.log
 ```
 
-To see the error live, open Terminal and run:
+To see the error live, right-click inside the project folder, choose **Open in Terminal**, and run:
 
 ```bash
-cd ~/Desktop/ambient_vlm_music
-./launch.sh
+bash launch.sh
 ```
 
 ## The demo is slow
