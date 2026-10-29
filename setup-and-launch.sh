@@ -9,7 +9,7 @@ exec > >(tee -a "$LOG") 2>&1
 fail(){ code=$?; echo; echo "Setup stopped. Log: $LOG"; command -v zenity >/dev/null && zenity --error --title="Ambient VLM Music" --text="Setup stopped.\n\nLog: $LOG" 2>/dev/null || true; read -r -p "Press Enter to close..." _ || true; exit $code; }
 trap fail ERR
 cd "$APP_DIR"
-[[ -f main.py && -f requirements.txt ]] || { echo "Project files are missing."; exit 1; }
+[[ -f main.py && -f requirements.txt ]] || { echo "Project files are missing from $APP_DIR."; read -r -p "Press Enter to close..." _ || true; exit 1; }
 check(){ [[ -x "$VENV/bin/python" ]] && "$VENV/bin/python" - <<'PY' >/dev/null 2>&1
 import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL
 from PyQt6.QtWidgets import QApplication
@@ -41,10 +41,22 @@ if ! check; then
  [[ -x "$VENV/bin/python" ]] || python3 -m venv --system-site-packages "$VENV"
  "$VENV/bin/python" -m pip install --upgrade pip setuptools wheel
  "$VENV/bin/python" -m pip install -r requirements.txt || { echo "Library download failed. If the error names MediaPipe or says 'no matching distribution,' this JetPack/Python version needs a compatible ARM64 MediaPipe build."; exit 1; }
- check
+ echo "Checking that the Python libraries load..."
+ # Run the same import test without hiding output, so the log shows which library failed.
+ "$VENV/bin/python" -c "import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL; from PyQt6.QtWidgets import QApplication; print('All libraries loaded.')"
  date -Iseconds > "$VENV/.setup-complete"
 fi
-chmod +x setup-and-launch.sh launch.sh
+chmod +x setup-and-launch.sh launch.sh "Install Ambient VLM Music.desktop" 2>/dev/null || true
 make_icon
 echo "Setup complete. Starting Ambient VLM Music..."
-exec "$VENV/bin/python" main.py
+# Keep the terminal open if the demo crashes, so the error can be read.
+trap - ERR
+set +e
+"$VENV/bin/python" main.py
+status=$?
+if [[ $status -ne 0 ]]; then
+ echo
+ echo "The demo stopped with an error (code $status). Log: $LOG"
+ read -r -p "Press Enter to close..." _ || true
+fi
+exit $status

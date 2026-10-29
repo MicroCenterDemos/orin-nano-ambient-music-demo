@@ -174,11 +174,22 @@ Turn the physical speaker volume down for the first test.
 
 ## 10. Run the automatic setup
 
+Ubuntu's Files window does **not** run `.desktop` launchers when you double-click them inside a folder; it opens them as text or does nothing. Use one of these two methods.
+
+**Method A — Terminal (most reliable).** Press **Ctrl + Alt + T** and run:
+
+```bash
+bash ~/Desktop/ambient_vlm_music/setup-and-launch.sh
+```
+
+**Method B — Desktop icon.**
+
 1. Open the `ambient_vlm_music` folder.
-2. Right-click **Install Ambient VLM Music.desktop**.
-3. Choose **Allow Launching** if that option appears.
-4. Double-click **Install Ambient VLM Music.desktop**.
-5. Enter the Ubuntu administrator password when asked.
+2. Copy **Install Ambient VLM Music.desktop** and paste it directly onto the Ubuntu Desktop (outside the folder).
+3. Right-click the icon on the Desktop and choose **Allow Launching**.
+4. Double-click the icon.
+
+With either method, enter the Ubuntu administrator password when asked.
 
 The password does not appear while being typed. This is normal. Press **Enter** when finished.
 
@@ -285,16 +296,12 @@ Do not unplug a running Jetson. Sudden power loss can damage files on the NVMe S
 
 ## The installer icon opens as text or does nothing
 
-1. Right-click `Install Ambient VLM Music.desktop`.
-2. Choose **Allow Launching**.
-3. Double-click it again.
-
-If that option is unavailable, open Terminal with **Ctrl + Alt + T** and run:
+- If the file is named `Install Ambient VLM Music.desktop.download`, the browser did not finish saving it. Rename it to `Install Ambient VLM Music.desktop` (or re-download the ZIP).
+- Double-clicking only works for launchers placed directly on the Desktop, after right-click → **Allow Launching**. It does not work inside a Files folder window.
+- The Terminal method always works:
 
 ```bash
-cd ~/Desktop/ambient_vlm_music
-chmod +x setup-and-launch.sh launch.sh "Install Ambient VLM Music.desktop"
-./setup-and-launch.sh
+bash ~/Desktop/ambient_vlm_music/setup-and-launch.sh
 ```
 
 ## Automatic setup stops

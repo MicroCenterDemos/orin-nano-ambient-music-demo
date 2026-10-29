@@ -9,9 +9,9 @@ from PyQt6.QtWidgets import QApplication
 PY
 }
 if ! ready; then
- command -v gnome-terminal >/dev/null && exec gnome-terminal -- "$APP_DIR/setup-and-launch.sh"
- command -v x-terminal-emulator >/dev/null && exec x-terminal-emulator -e "$APP_DIR/setup-and-launch.sh"
- exec "$APP_DIR/setup-and-launch.sh"
+ command -v gnome-terminal >/dev/null && exec gnome-terminal -- bash "$APP_DIR/setup-and-launch.sh"
+ command -v x-terminal-emulator >/dev/null && exec x-terminal-emulator -e bash "$APP_DIR/setup-and-launch.sh"
+ exec bash "$APP_DIR/setup-and-launch.sh"
 fi
 cd "$APP_DIR"
 "$VENV/bin/python" main.py >>"$STATE/run.log" 2>&1

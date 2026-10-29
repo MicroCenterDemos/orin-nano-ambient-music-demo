@@ -75,6 +75,7 @@ mask = Image.new("L", (SIZE, SIZE), 0)
 ImageDraw.Draw(mask).rounded_rectangle([0, 0, SIZE - 1, SIZE - 1], radius=46, fill=255)
 base.putalpha(mask)
 
-out = "/home/andyleer/LeerProjects/ambient_vlm_music/ambient_vlm_music.png"
+import os
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ambient_vlm_music.png")
 base.save(out)
 print(f"Saved {out}")
