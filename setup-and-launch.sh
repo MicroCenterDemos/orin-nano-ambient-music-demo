@@ -10,11 +10,10 @@ fail(){ code=$?; echo; echo "Setup stopped. Log: $LOG"; command -v zenity >/dev/
 trap fail ERR
 cd "$APP_DIR"
 [[ -f main.py && -f requirements.txt ]] || { echo "Project files are missing from $APP_DIR."; read -r -p "Press Enter to close..." _ || true; exit 1; }
-check(){ [[ -x "$VENV/bin/python" ]] && "$VENV/bin/python" - <<'PY' >/dev/null 2>&1
-import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL
-from PyQt6.QtWidgets import QApplication
-PY
-}
+IMPORT_TEST="import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL; import mediapipe.solutions.hands, mediapipe.solutions.pose, mediapipe.solutions.face_mesh; from PyQt6.QtWidgets import QApplication"
+REQ_STAMP="$(sha256sum requirements.txt | cut -c1-16)"
+# Ready = private environment exists, was built from this exact requirements.txt, and every library loads.
+check(){ [[ -x "$VENV/bin/python" && "$(cat "$VENV/.setup-complete" 2>/dev/null)" == "$REQ_STAMP" ]] && "$VENV/bin/python" -c "$IMPORT_TEST" >/dev/null 2>&1; }
 # Jetsons often boot with the wrong date. Ubuntu then rejects its update
 # servers ("Release file ... is not valid yet"). Fix the clock automatically.
 clock_synced(){ [[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == "yes" ]]; }
@@ -82,13 +81,19 @@ if ! check; then
  fix_clock
  apt_update
  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv python3-pip python3-dev build-essential portaudio19-dev libportaudio2 libasound2-dev libgl1 libegl1 libglib2.0-0 libxkbcommon-x11-0 libxcb-cursor0 v4l-utils zenity
- [[ -x "$VENV/bin/python" ]] || python3 -m venv --system-site-packages "$VENV"
+ # The environment must be isolated from Ubuntu's own Python libraries: Ubuntu's
+ # matplotlib/scipy are built for a different NumPy and crash MediaPipe on import.
+ if [[ -d "$VENV" ]] && { ! grep -qi "include-system-site-packages *= *false" "$VENV/pyvenv.cfg" 2>/dev/null || [[ ! -x "$VENV/bin/python" ]]; }; then
+  echo "Removing the old private Python environment and rebuilding it..."
+  rm -rf "$VENV"
+ fi
+ [[ -x "$VENV/bin/python" ]] || python3 -m venv "$VENV"
  "$VENV/bin/python" -m pip install --upgrade pip setuptools wheel
- "$VENV/bin/python" -m pip install -r requirements.txt || { echo "Library download failed. If the error names MediaPipe or says 'no matching distribution,' this JetPack/Python version needs a compatible ARM64 MediaPipe build."; exit 1; }
+ "$VENV/bin/python" -m pip install --prefer-binary -r requirements.txt || { echo "Library download failed. Check the internet connection and run setup again. If it fails the same way, send $LOG to the maintainer."; exit 1; }
  echo "Checking that the Python libraries load..."
  # Run the same import test without hiding output, so the log shows which library failed.
- "$VENV/bin/python" -c "import numpy, cv2, mediapipe, sounddevice, pedalboard, PIL; from PyQt6.QtWidgets import QApplication; print('All libraries loaded.')"
- date -Iseconds > "$VENV/.setup-complete"
+ "$VENV/bin/python" -c "$IMPORT_TEST; print('All libraries loaded.')"
+ echo "$REQ_STAMP" > "$VENV/.setup-complete"
 fi
 chmod +x setup-and-launch.sh launch.sh "Install Ambient VLM Music.desktop" 2>/dev/null || true
 make_icon

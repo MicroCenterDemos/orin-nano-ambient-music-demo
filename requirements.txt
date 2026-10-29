@@ -1,7 +1,14 @@
-numpy
+# Versions are pinned for the Jetson Orin Nano (ARM64, Ubuntu 24.04, Python 3.12).
+# MediaPipe 0.10.18 is the newest release that has BOTH an ARM64 Linux build
+# and the mp.solutions API this app uses (later releases removed it or lack ARM64 builds).
+mediapipe==0.10.18
+# MediaPipe 0.10.18 requires NumPy 1.x; OpenCV 4.12+ requires NumPy 2.x.
+numpy>=1.26,<2
+opencv-contrib-python>=4.10,<4.12
+# MediaPipe depends on JAX; keep it on releases that still support NumPy 1.x.
+jax<0.7
+jaxlib<0.7
 PyQt6
-opencv-python
-mediapipe
 sounddevice
 pedalboard
 Pillow
