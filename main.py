@@ -34,7 +34,9 @@ def main():
     face    = FaceTracker(max_faces=1, detection_conf=0.5, tracking_conf=0.5)
 
     window = MainWindow(audio, camera, hands, pose, face)
-    window.show()
+    # Qt automatically recomputes the responsive layout on maximization,
+    # window resizing and desktop resolution changes. F11 toggles fullscreen.
+    window.showMaximized()
 
     audio.start()
     camera.start()

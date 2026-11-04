@@ -3,12 +3,12 @@ import time
 import numpy as np
 import cv2
 import sounddevice as sd
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QSize
+from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap, QShortcut, QKeySequence
 from PyQt6.QtWidgets import (
     QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QGroupBox, QHBoxLayout, QLabel, QMainWindow,
-    QPushButton, QRadioButton, QSizePolicy, QSlider, QVBoxLayout, QWidget,
+    QPushButton, QRadioButton, QSizePolicy, QSlider, QVBoxLayout, QWidget, QScrollArea,
 )
 from mapping import (
     hand_to_note, pose_to_note, face_to_note,
@@ -84,6 +84,46 @@ QLabel#info_label {
 
 _BTN_ACTIVE   = "background:#5580ff;color:#fff;border:none;border-radius:4px;font-weight:bold;font-size:10px;padding:4px 0;"
 _BTN_INACTIVE = "background:#18183a;color:#5566aa;border:1px solid #2a2a55;border-radius:4px;font-size:10px;padding:4px 0;"
+
+
+# ── Responsive video view ──────────────────────────────────────────────────────
+
+class VideoPreview(QWidget):
+    """Letterbox the latest camera frame to fit the widget at any window size.
+
+    Frames are retained at their original pixel dimensions. Qt invokes
+    paintEvent automatically after a resize, so no resize timer or camera
+    restart is needed.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._frame = QPixmap()
+        self.setMinimumSize(160, 90)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def sizeHint(self):
+        return QSize(640, 360)
+
+    def set_frame(self, frame: QPixmap):
+        self._frame = frame
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), QColor("#080810"))
+        if not self._frame.isNull():
+            # Preserve the actual incoming frame ratio (including non-16:9).
+            rect = self.rect().adjusted(1, 1, -1, -1)
+            fitted = self._frame.size()
+            fitted.scale(rect.size(), Qt.AspectRatioMode.KeepAspectRatio)
+            x = rect.x() + (rect.width() - fitted.width()) // 2
+            y = rect.y() + (rect.height() - fitted.height()) // 2
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.drawPixmap(x, y, fitted.width(), fitted.height(), self._frame)
+        painter.setPen(QPen(QColor("#1a1a40"), 1))
+        painter.drawRect(self.rect().adjusted(0, 0, -1, -1))
+        painter.end()
 
 
 # ── Piano Roll ─────────────────────────────────────────────────────────────────
@@ -315,7 +355,9 @@ class ControlPanel(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setFixedWidth(210)
+        self.setMinimumWidth(190)
+        self.setMaximumWidth(260)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         root = QVBoxLayout(self)
         root.setContentsMargins(8, 8, 8, 8)
         root.setSpacing(6)
@@ -558,7 +600,10 @@ class MainWindow(QMainWindow):
         self._min_interval   = 0.8
 
         self.setWindowTitle("Ambient VLM Music — Hand / Body Tracking")
-        self.setMinimumSize(900, 700)
+        # Allow compact displays; Qt layouts automatically reallocate space
+        # when the window is resized, maximized, or put into fullscreen.
+        self.setMinimumSize(540, 360)
+        self.resize(1100, 760)
         self.setStyleSheet(DARK_STYLE)
 
         central = QWidget()
@@ -577,12 +622,7 @@ class MainWindow(QMainWindow):
         self._mode_title.setStyleSheet(
             "font-size: 10px; font-weight: bold; color: #5566aa; letter-spacing: 2px;"
         )
-        self._cam_label = QLabel()
-        self._cam_label.setFixedSize(640, 360)
-        self._cam_label.setStyleSheet(
-            "border: 1px solid #1a1a40; border-radius: 4px; background: #080810;"
-        )
-        self._cam_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._cam_label = VideoPreview()
 
         self._info_label = QLabel("Waiting for tracking…")
         self._info_label.setObjectName("info_label")
@@ -597,21 +637,35 @@ class MainWindow(QMainWindow):
             "font-size: 10px; font-weight: bold; color: #5566aa; letter-spacing: 2px;"
         )
         self.piano_roll = PianoRollWidget()
-        self.piano_roll.setFixedHeight(160)
+        self.piano_roll.setMinimumHeight(80)
 
         cl.addWidget(self._mode_title)
-        cl.addWidget(self._cam_label)
+        cl.addWidget(self._cam_label, 4)
         cl.addWidget(self._info_label)
         cl.addWidget(self._status_label)
         cl.addWidget(roll_title)
-        cl.addWidget(self.piano_roll)
-        cl.addStretch()
+        cl.addWidget(self.piano_roll, 1)
 
-        # ── Right: controls ──
+        # ── Right: scrollable controls (no clipped sliders at 720p) ──
         self.controls = ControlPanel()
+        self.controls_scroll = QScrollArea()
+        self.controls_scroll.setWidgetResizable(True)
+        self.controls_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self.controls_scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.controls_scroll.setVerticalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.controls_scroll.setMinimumWidth(200)
+        self.controls_scroll.setMaximumWidth(280)
+        self.controls_scroll.setWidget(self.controls)
 
         root.addWidget(centre, 1)
-        root.addWidget(self.controls)
+        root.addWidget(self.controls_scroll)
+
+        # Manual fullscreen toggle; everything also resizes automatically
+        # during ordinary window resizing and screen-resolution changes.
+        self._fullscreen_shortcut = QShortcut(QKeySequence("F11"), self)
+        self._fullscreen_shortcut.activated.connect(self._toggle_fullscreen)
 
         # Wire controls → audio engine
         self.controls.reverb_size_changed.connect(
@@ -673,14 +727,11 @@ class MainWindow(QMainWindow):
 
     def _show_frame(self, frame: np.ndarray):
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        h, w, ch = rgb.shape
-        img = QImage(rgb.data, w, h, ch * w, QImage.Format.Format_RGB888)
-        px = QPixmap.fromImage(img).scaled(
-            640, 360,
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
-        )
-        self._cam_label.setPixmap(px)
+        h, w, _ = rgb.shape
+        img = QImage(rgb.data, w, h, rgb.strides[0],
+                     QImage.Format.Format_RGB888)
+        # QImage wraps NumPy memory, so copy it before the local array dies.
+        self._cam_label.set_frame(QPixmap.fromImage(img.copy()))
 
     def _on_raw_frame(self, frame: np.ndarray):
         if not self._got_annotated:
@@ -700,6 +751,12 @@ class MainWindow(QMainWindow):
         if self._mode == "face":
             self._got_annotated = True
             self._show_frame(frame)
+
+    def _toggle_fullscreen(self):
+        if self.isFullScreen():
+            self.showNormal()
+        else:
+            self.showFullScreen()
 
     # ── Mode / Y-axis switches ─────────────────────────────────────────────────
 
