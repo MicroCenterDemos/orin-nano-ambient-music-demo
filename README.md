@@ -203,6 +203,27 @@ Runtime errors are written here:
 ~/.local/state/ambient-vlm-music/run.log
 ```
 
+## 12. No Sleep
+
+Open up the terminal and copy and paste these commands that will make it so the device never goes to sleep and the monitor never blanks:
+
+```bash
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target && gsettings set org.gnome.desktop.session idle-delay 0 && gsettings set org.gnome.desktop.screensaver lock-enabled false && gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing' && gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type 'nothing' && if [ "$XDG_SESSION_TYPE" = "x11" ]; then xset s off && xset s noblank && xset -dpms && mkdir -p ~/.config/autostart && printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Disable Screen Blanking' "Exec=sh -c 'xset s off; xset s noblank; xset -dpms'" 'X-GNOME-Autostart-enabled=true' > ~/.config/autostart/disable-blanking.desktop; fi; echo '===== VERIFICATION ====='; echo "Session: $XDG_SESSION_TYPE"; echo "Idle timeout: $(gsettings get org.gnome.desktop.session idle-delay) (expected: uint32 0)"; echo "Screen lock: $(gsettings get org.gnome.desktop.screensaver lock-enabled) (expected: false)"; echo "AC sleep: $(gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type) (expected: nothing)"; echo "Suspend: $(systemctl is-enabled suspend.target) (expected: masked)"; if [ "$XDG_SESSION_TYPE" = "x11" ]; then xset q | grep -A 3 'DPMS'; echo "Autostart: $(test -f ~/.config/autostart/disable-blanking.desktop && echo configured || echo missing)"; fi
+```
+
+The output should look something like this:
+```bash
+===== VERIFICATION =====
+Session: x11
+Idle timeout: uint32 0 (expected: uint32 0)
+Screen lock: false (expected: false)
+AC sleep: 'nothing' (expected: nothing)
+Suspend: masked (expected: masked)
+DPMS is Disabled
+Autostart: configured
+```
+
+
 ---
 
 # Part 3 — Store operation
