@@ -115,7 +115,7 @@ Follow the screen prompts to accept the license, choose the language, keyboard a
 
 **CREDENTIALS:**
 !!!  For name and username use: microcenter    !!!
-!!!  For password use: M1cr0C3nt3r             !!!
+!!!  For password use: THIS WILL BE SENT TO YOU PHYSICALLY !!!
 
 After logging in:
 
